@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Converters Hub | Smart Unit Converter</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Poppins', 'Inter', system-ui, -apple-system, sans-serif;
+      background: #000000;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s ease;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    .main-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      z-index: -2;
+      transition: background-image 0.4s ease;
+    }
+
+    .overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(2px);
+      z-index: -1;
+    }
+
+    .bg-slider {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-size: cover;
+      background-position: center;
+      z-index: 998;
+      transform: translateY(100%);
+      transition: transform 0.65s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+      pointer-events: none;
+    }
+
+    .bg-slider.active {
+      transform: translateY(0);
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1300px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem;
+      z-index: 10;
+      position: relative;
+    }
+
+    .hero-center {
+      text-align: center;
+      margin: 2rem 0 1.5rem;
+    }
+
+    .hero-center h1 {
+      font-size: 5rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #FFFFFF, #b8c7ff, #5f7eff);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: 0 2px 20px rgba(0,0,0,0.3);
+      margin-bottom: 0.5rem;
+    }
+
+    .hero-center p {
+      font-size: 1.2rem;
+      color: #dddddd;
+      opacity: 0.8;
+      margin-bottom: 2rem;
+    }
+
+    .toggle-main-btn {
+      background: linear-gradient(105deg, #4f73ff, #2b4bdf);
+      border: none;
+      padding: 14px 34px;
+      border-radius: 60px;
+      font-weight: 700;
+      font-size: 1.2rem;
+      color: white;
+      cursor: pointer;
+      transition: 0.2s;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.4);
+      backdrop-filter: blur(4px);
+      letter-spacing: 0.5px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .toggle-main-btn:hover {
+      transform: scale(1.02);
+      background: linear-gradient(105deg, #6b88ff, #1f3eb3);
+      box-shadow: 0 14px 32px rgba(79,115,255,0.5);
+    }
+
+    .converter-zone {
+      margin: 2rem auto 1rem;
+      max-width: 850px;
+      width: 100%;
+      transition: opacity 0.3s ease, transform 0.2s;
+      display: none;
+    }
+
+    .converter-zone.visible {
+      display: block;
+      animation: fadeSlideUp 0.5s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(25px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .category-strip {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 1rem;
+      margin: 1rem 0 2rem;
+    }
+
+    .cat-pill {
+      background: rgba(20, 24, 45, 0.75);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 0.8rem 1.8rem;
+      border-radius: 60px;
+      font-size: 1rem;
+      font-weight: 600;
+      color: white;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+
+    .cat-pill:hover {
+      transform: translateY(-4px);
+      background: #4f73ff;
+      border-color: rgba(255,255,255,0.6);
+      box-shadow: 0 12px 28px rgba(79,115,255,0.4);
+    }
+
+    .cat-pill.active-cat {
+      background: #4f73ff;
+      border-color: white;
+      box-shadow: 0 8px 20px rgba(79,115,255,0.5);
+    }
+
+    .converter-panel {
+      display: none;
+      animation: fadeSlide 0.4s ease;
+    }
+
+    .converter-panel.active-panel {
+      display: block;
+    }
+
+    @keyframes fadeSlide {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .input-glass {
+      background: rgba(18, 25, 55, 0.7);
+      backdrop-filter: blur(16px);
+      border-radius: 40px;
+      padding: 2rem 2rem 1.8rem;
+      border: 1px solid rgba(255,255,255,0.2);
+      box-shadow: 0 25px 40px -12px rgba(0,0,0,0.4);
+    }
+
+    .input-glass h3 {
+      font-size: 1.9rem;
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+      color: #b8e1fc;
+    }
+
+    .unique-badge {
+      font-size: 0.8rem;
+      background: rgba(79,115,255,0.4);
+      padding: 4px 12px;
+      border-radius: 40px;
+      width: fit-content;
+      margin-bottom: 1.2rem;
+      color: #ccd9ff;
+    }
+
+    .form-group {
+      margin-bottom: 1.3rem;
+    }
+
+    .form-row {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .form-row .form-group {
+      flex: 1;
+    }
+
+    label {
+      display: block;
+      font-weight: 500;
+      font-size: 0.85rem;
+      margin-bottom: 6px;
+      color: #cddcff;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 12px 18px;
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.25);
+      border-radius: 32px;
+      font-size: 1rem;
+      color: white;
+      outline: none;
+    }
+
+    select option {
+      background: #0f172a;
+      color: #f1f5f9;
+    }
+
+    input:focus, select:focus {
+      border-color: #4f73ff;
+      background: rgba(255,255,255,0.2);
+      box-shadow: 0 0 0 3px rgba(79,115,255,0.3);
+    }
+
+    .convert-btn {
+      width: 100%;
+      background: linear-gradient(105deg, #4f73ff, #2b4bdf);
+      border: none;
+      padding: 14px 20px;
+      border-radius: 44px;
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: white;
+      cursor: pointer;
+      margin-top: 1rem;
+      transition: 0.2s;
+      box-shadow: 0 6px 14px rgba(0,0,0,0.3);
+    }
+
+    .convert-btn:hover {
+      transform: scale(1.02);
+      background: linear-gradient(105deg, #6b88ff, #1f3eb3);
+    }
+
+    .result-card {
+      margin-top: 2rem;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(20px);
+      border-radius: 32px;
+      border: 1px solid rgba(255,215,150,0.4);
+      padding: 1.5rem 1.8rem;
+      transition: all 0.3s;
+    }
+
+    .result-header {
+      font-size: 1.2rem;
+      font-weight: 600;
+      border-left: 4px solid #2dbe9b;
+      padding-left: 14px;
+      margin-bottom: 1rem;
+      color: #eef3ff;
+    }
+
+    .result-detail {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 1rem;
+      background: rgba(255,255,255,0.05);
+      border-radius: 28px;
+      padding: 1rem 1.4rem;
+    }
+
+    .customer-input {
+      font-size: 1rem;
+      color: #bdd4ff;
+    }
+
+    .conversion-output {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: #2dbe9b;
+      word-break: break-word;
+    }
+
+    .extra-controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 1rem;
+      margin-top: 2rem;
+      margin-bottom: 1rem;
+    }
+
+    .action-btn {
+      background: rgba(30, 40, 70, 0.8);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,0.25);
+      padding: 10px 20px;
+      border-radius: 40px;
+      font-weight: 500;
+      color: #e2e8ff;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-size: 0.9rem;
+    }
+
+    .action-btn:hover {
+      background: #4f73ff;
+      border-color: white;
+      transform: translateY(-2px);
+      color: white;
+    }
+
+    .status-area {
+      text-align: center;
+      margin-top: 2rem;
+      font-size: 0.8rem;
+      opacity: 0.7;
+      color: #ccc;
+    }
+
+    @media (max-width: 680px) {
+      .hero-center h1 { font-size: 3rem; }
+      .cat-pill { padding: 0.5rem 1.2rem; font-size: 0.85rem; }
+      .conversion-output { font-size: 1.3rem; }
+      .toggle-main-btn { font-size: 1rem; padding: 10px 24px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="main-bg" id="mainBg" style="background-image: none; background-color: #000000;"></div>
+<div class="overlay"></div>
+<div class="bg-slider" id="bgSlider"></div>
+
+<div class="container">
+  <div class="hero-center">
+    <h1>⚡CONVERTERS HUB</h1>
+    <p>Your all-in-one unit conversion playground — length, weight, volume, data, time zones & currency! 🚀</p>
+    <button class="toggle-main-btn" id="toggleMainConverterBtn">🚀 Open Converter Hub</button>
+  </div>
+
+  <!-- CONVERTER ZONE (hidden by default) -->
+  <div class="converter-zone" id="converterZone">
+    <div class="category-strip" id="categoryBar">
+      <button class="cat-pill" data-cat="length">📏 Length</button>
+      <button class="cat-pill" data-cat="weight">⚖️ Weight</button>
+      <button class="cat-pill" data-cat="volume">🧴 Volume</button>
+      <button class="cat-pill" data-cat="data">💾 Data</button>
+      <button class="cat-pill" data-cat="timezone">🌍 Time Zone</button>
+      <button class="cat-pill" data-cat="currency">💱 Currency</button>
+    </div>
+
+    <!-- LENGTH PANEL -->
+    <div id="panel-length" class="converter-panel active-panel">
+      <div class="input-glass">
+        <h3>📐 Length Architect</h3>
+        <div class="unique-badge">⚡ meter·feet·mile expert</div>
+        <div class="form-group"><label>📌 Enter value</label><input type="number" id="lengthValue" step="any" value="1"></div>
+        <div class="form-row">
+          <div class="form-group"><label>From</label><select id="lengthFrom"><option value="m">Meters (m)</option><option value="km">Kilometers (km)</option><option value="cm">Centimeters (cm)</option><option value="mm">Millimeters (mm)</option><option value="ft">Feet (ft)</option><option value="in">Inches (in)</option><option value="mi">Miles (mi)</option></select></div>
+          <div class="form-group"><label>To</label><select id="lengthTo"><option value="km">Kilometers (km)</option><option value="m" selected>Meters (m)</option><option value="cm">Centimeters (cm)</option><option value="mm">Millimeters (mm)</option><option value="ft">Feet (ft)</option><option value="in">Inches (in)</option><option value="mi">Miles (mi)</option></select></div>
+        </div>
+        <button class="convert-btn" onclick="performConversion('length')">⟳ Convert & Show Card</button>
+        <div id="lengthResultCard" class="result-card" style="display: none;"></div>
+      </div>
+    </div>
+
+    <!-- WEIGHT PANEL -->
+    <div id="panel-weight" class="converter-panel">
+      <div class="input-glass">
+        <h3>⚖️ Weight Master</h3>
+        <div class="unique-badge">🔥 kg·lbs·grams·tons</div>
+        <div class="form-group"><label>📌 Enter value</label><input type="number" id="weightValue" step="any" value="1"></div>
+        <div class="form-row"><div class="form-group"><label>From</label><select id="weightFrom"><option value="kg">Kilograms (kg)</option><option value="g">Grams (g)</option><option value="mg">Milligrams (mg)</option><option value="lb">Pounds (lb)</option><option value="oz">Ounces (oz)</option><option value="t">Metric Tons (t)</option></select></div>
+        <div class="form-group"><label>To</label><select id="weightTo"><option value="g">Grams (g)</option><option value="kg" selected>Kilograms (kg)</option><option value="mg">Milligrams (mg)</option><option value="lb">Pounds (lb)</option><option value="oz">Ounces (oz)</option><option value="t">Metric Tons (t)</option></select></div></div>
+        <button class="convert-btn" onclick="performConversion('weight')">⟳ Convert & Show Card</button>
+        <div id="weightResultCard" class="result-card" style="display: none;"></div>
+      </div>
+    </div>
+
+    <!-- VOLUME PANEL -->
+    <div id="panel-volume" class="converter-panel">
+      <div class="input-glass">
+        <h3>🧴 Volume Specialist</h3>
+        <div class="unique-badge">💧 liters·gallons·fl oz</div>
+        <div class="form-group"><label>📌 Enter value</label><input type="number" id="volumeValue" step="any" value="1"></div>
+        <div class="form-row"><div class="form-group"><label>From</label><select id="volumeFrom"><option value="l">Liters (L)</option><option value="ml">Milliliters (ml)</option><option value="m3">Cubic Meters (m³)</option><option value="gal">Gallons (gal)</option><option value="pt">Pints (pt)</option><option value="fl oz">Fluid Ounces (fl oz)</option></select></div>
+        <div class="form-group"><label>To</label><select id="volumeTo"><option value="ml">Milliliters (ml)</option><option value="l" selected>Liters (L)</option><option value="m3">Cubic Meters (m³)</option><option value="gal">Gallons (gal)</option><option value="pt">Pints (pt)</option><option value="fl oz">Fluid Ounces (fl oz)</option></select></div></div>
+        <button class="convert-btn" onclick="performConversion('volume')">⟳ Convert & Show Card</button>
+        <div id="volumeResultCard" class="result-card" style="display: none;"></div>
+      </div>
+    </div>
+
+    <!-- DATA PANEL -->
+    <div id="panel-data" class="converter-panel">
+      <div class="input-glass">
+        <h3>💾 Data Geek</h3>
+        <div class="unique-badge">🚀 MB·GB·TB conversions</div>
+        <div class="form-group"><label>📌 Digital value</label><input type="number" id="dataValue" step="any" value="1024"></div>
+        <div class="form-group"><label>Conversion mode</label><select id="dataMode"><option value="mb-to-gb">Megabytes (MB) → Gigabytes (GB)</option><option value="gb-to-tb">Gigabytes (GB) → Terabytes (TB)</option><option value="mb-to-tb">Megabytes (MB) → Terabytes (TB)</option></select></div>
+        <button class="convert-btn" onclick="performDataConversion()">⟳ Convert & Show Card</button>
+        <div id="dataResultCard" class="result-card" style="display: none;"></div>
+      </div>
+    </div>
+
+    <!-- TIMEZONE PANEL with country code dropdowns -->
+    <div id="panel-timezone" class="converter-panel">
+      <div class="input-glass">
+        <h3>🌍 Time Weaver</h3>
+        <div class="unique-badge">🌐 Country code to timezone (API)</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>From Country Code</label>
+            <select id="tzFromSelect">
+              <option value="America/New_York">🇺🇸 US (USA)</option>
+              <option value="Europe/London">🇬🇧 GB (United Kingdom)</option>
+              <option value="Asia/Kolkata">🇮🇳 IN (India)</option>
+              <option value="Europe/Paris">🇫🇷 FR (France)</option>
+              <option value="Europe/Berlin">🇩🇪 DE (Germany)</option>
+              <option value="Asia/Tokyo">🇯🇵 JP (Japan)</option>
+              <option value="Australia/Sydney">🇦🇺 AU (Australia)</option>
+              <option value="America/Toronto">🇨🇦 CA (Canada)</option>
+              <option value="Europe/Rome">🇮🇹 IT (Italy)</option>
+              <option value="Europe/Madrid">🇪🇸 ES (Spain)</option>
+              <option value="Asia/Shanghai">🇨🇳 CN (China)</option>
+              <option value="America/Sao_Paulo">🇧🇷 BR (Brazil)</option>
+              <option value="Africa/Johannesburg">🇿🇦 ZA (South Africa)</option>
+              <option value="Europe/Moscow">🇷🇺 RU (Russia)</option>
+              <option value="Asia/Dubai">🇦🇪 AE (UAE)</option>
+              <option value="Asia/Singapore">🇸🇬 SG (Singapore)</option>
+              <option value="America/Mexico_City">🇲🇽 MX (Mexico)</option>
+              <option value="Asia/Seoul">🇰🇷 KR (South Korea)</option>
+              <option value="Europe/Istanbul">🇹🇷 TR (Turkey)</option>
+              <option value="Europe/Stockholm">🇸🇪 SE (Sweden)</option>
+              <option value="Europe/Oslo">🇳🇴 NO (Norway)</option>
+              <option value="Europe/Copenhagen">🇩🇰 DK (Denmark)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>To Country Code</label>
+            <select id="tzToSelect">
+              <option value="Asia/Kolkata">🇮🇳 IN (India)</option>
+              <option value="America/New_York">🇺🇸 US (USA)</option>
+              <option value="Europe/London">🇬🇧 GB (United Kingdom)</option>
+              <option value="Europe/Paris">🇫🇷 FR (France)</option>
+              <option value="Europe/Berlin">🇩🇪 DE (Germany)</option>
+              <option value="Asia/Tokyo">🇯🇵 JP (Japan)</option>
+              <option value="Australia/Sydney">🇦🇺 AU (Australia)</option>
+              <option value="America/Toronto">🇨🇦 CA (Canada)</option>
+              <option value="Europe/Rome">🇮🇹 IT (Italy)</option>
+              <option value="Europe/Madrid">🇪🇸 ES (Spain)</option>
+              <option value="Asia/Shanghai">🇨🇳 CN (China)</option>
+              <option value="America/Sao_Paulo">🇧🇷 BR (Brazil)</option>
+              <option value="Africa/Johannesburg">🇿🇦 ZA (South Africa)</option>
+              <option value="Europe/Moscow">🇷🇺 RU (Russia)</option>
+              <option value="Asia/Dubai">🇦🇪 AE (UAE)</option>
+              <option value="Asia/Singapore">🇸🇬 SG (Singapore)</option>
+              <option value="America/Mexico_City">🇲🇽 MX (Mexico)</option>
+              <option value="Asia/Seoul">🇰🇷 KR (South Korea)</option>
+              <option value="Europe/Istanbul">🇹🇷 TR (Turkey)</option>
+              <option value="Europe/Stockholm">🇸🇪 SE (Sweden)</option>
+              <option value="Europe/Oslo">🇳🇴 NO (Norway)</option>
+              <option value="Europe/Copenhagen">🇩🇰 DK (Denmark)</option>
+            </select>
+          </div>
+        </div>
+        <button class="convert-btn" onclick="performTimeConversion()">⟳ Convert & Show Card</button>
+        <div id="timezoneResultCard" class="result-card" style="display: none;"></div>
+      </div>
+    </div>
+
+    <!-- CURRENCY PANEL -->
+    <div id="panel-currency" class="converter-panel">
+      <div class="input-glass">
+        <h3>💱 Currency Flow</h3>
+        <div class="unique-badge">💵 20+ major currencies (static rates)</div>
+        <div class="form-group"><label>Amount</label><input type="number" id="currencyValue" step="any" value="1"></div>
+        <div class="form-row"><div class="form-group"><label>From</label><select id="currencyFrom"><option value="USD">USD</option><option value="EUR">EUR</option><option value="GBP">GBP</option><option value="JPY">JPY</option><option value="INR">INR</option><option value="CAD">CAD</option><option value="AUD">AUD</option><option value="CHF">CHF</option><option value="CNY">CNY</option><option value="BRL">BRL</option><option value="ZAR">ZAR</option><option value="RUB">RUB</option><option value="HKD">HKD</option><option value="SGD">SGD</option><option value="MXN">MXN</option><option value="KRW">KRW</option><option value="TRY">TRY</option><option value="SEK">SEK</option><option value="NOK">NOK</option><option value="DKK">DKK</option></select></div>
+        <div class="form-group"><label>To</label><select id="currencyTo"><option value="EUR">EUR</option><option value="USD" selected>USD</option><option value="GBP">GBP</option><option value="JPY">JPY</option><option value="INR">INR</option><option value="CAD">CAD</option><option value="AUD">AUD</option><option value="CHF">CHF</option><option value="CNY">CNY</option><option value="BRL">BRL</option><option value="ZAR">ZAR</option><option value="RUB">RUB</option><option value="HKD">HKD</option><option value="SGD">SGD</option><option value="MXN">MXN</option><option value="KRW">KRW</option><option value="TRY">TRY</option><option value="SEK">SEK</option><option value="NOK">NOK</option><option value="DKK">DKK</option></select></div></div>
+        <button class="convert-btn" onclick="performCurrencyConversion()">⟳ Convert & Show Card</button>
+        <div id="currencyResultCard" class="result-card" style="display: none;"></div>
+      </div>
+    </div>
+
+    <div class="extra-controls">
+      <button class="action-btn" id="hideConverterBtn">🔒 Hide Converter Panel</button>
+      <button class="action-btn" id="resetInputsBtn">🔄 Reset All Inputs</button>
+      <button class="action-btn" id="clearResultsBtn">🗑️ Clear All Result Cards</button>
+    </div>
+  </div>
+  
+  <div class="status-area" id="statusMsg">✨ Click "Open Converter Hub" to start ✨</div>
+</div>
+
+<script>
+  // ---------- API BASE (exactly as requested) ----------
+  const API_BASE = 'https://convertershub-7.onrender.com';
+
+  // ---------- BACKGROUND SLIDE & IMAGES ----------
+  const bgImageMap = {
+    length: 'https://as2.ftcdn.net/jpg/05/27/90/07/1000_F_527900704_5D8tCbm2PEP8gzGczRUNxn49a1o3dfZc.jpg',
+    weight: 'https://cdn-cms.orchidsinternationalschool.com/media/weight-converter.jpg',
+    volume: 'https://th.bing.com/th/id/OIP.0GCCUzH_GnzLAA7Vg3zSDwHaE8?w=258&h=180&c=7&r=0&o=7&dpr=1.3&pid=1.7&rm=3',
+    data: 'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjcfXe3bwI0EAcPawXd2N0HM7bOHeB2LTyRl7szH-Fs7r54_-cxHidO2rFHxuNvJBFgzoyI-_VjBNh7j8toR7xcXCbPSdRy7Bdr4gy3AKxMeRrONVkD0TKuyTx6uFUucdujwqhMmJnJp25i_GbVbBVQaczJaDBMB4gIL80GAAHCnImlmb7NBd8XnuaM/s800/key-strategies-for-successful-data-conversion.jpg',
+    timezone: 'https://images.unsplash.com/photo-1446776653964-20c1d3a81b06?w=1600&h=1000&fit=crop',
+    currency: 'https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=1600&h=1000&fit=crop'
+  };
+  const mainBg = document.getElementById('mainBg');
+  const sliderDiv = document.getElementById('bgSlider');
+  function setMainBackground(url) {
+    if (url && url.trim()) {
+      mainBg.style.backgroundImage = `url(${url})`;
+      mainBg.style.backgroundColor = 'transparent';
+    } else {
+      mainBg.style.backgroundImage = 'none';
+      mainBg.style.backgroundColor = '#000000';
+    }
+  }
+  function triggerBackgroundTransition(category) {
+    const newUrl = bgImageMap[category];
+    if (!newUrl) return;
+    const img = new Image();
+    img.src = newUrl;
+    img.onload = () => {
+      sliderDiv.style.backgroundImage = `url(${newUrl})`;
+      sliderDiv.style.backgroundSize = 'cover';
+      sliderDiv.style.backgroundPosition = 'center';
+      sliderDiv.classList.add('active');
+      setTimeout(() => {
+        setMainBackground(newUrl);
+        sliderDiv.classList.remove('active');
+        sliderDiv.style.backgroundImage = '';
+      }, 650);
+    };
+    img.onerror = () => setMainBackground(newUrl);
+  }
+  setMainBackground('');
+
+  // ---------- CONVERTER ZONE TOGGLE ----------
+  const converterZone = document.getElementById('converterZone');
+  const toggleBtn = document.getElementById('toggleMainConverterBtn');
+  function showConverterZone(show) {
+    if (show) {
+      converterZone.classList.add('visible');
+      toggleBtn.innerHTML = '✨ Close Converter Hub ✨';
+      document.getElementById('statusMsg').innerHTML = '⚡ Converter Hub active — select a category & convert!';
+    } else {
+      converterZone.classList.remove('visible');
+      toggleBtn.innerHTML = '🚀 Open Converter Hub';
+      document.getElementById('statusMsg').innerHTML = '🔒 Converter panel hidden — click Open to resume.';
+    }
+  }
+  toggleBtn.addEventListener('click', () => showConverterZone(!converterZone.classList.contains('visible')));
+  document.getElementById('hideConverterBtn').addEventListener('click', () => showConverterZone(false));
+
+  // ---------- CATEGORY SWITCHING & BG ----------
+  let currentCategory = 'length';
+  function switchToCategory(category) {
+    document.querySelectorAll('.converter-panel').forEach(p => p.classList.remove('active-panel'));
+    const target = document.getElementById(`panel-${category}`);
+    if (target) target.classList.add('active-panel');
+    document.querySelectorAll('.cat-pill').forEach(btn => btn.classList.remove('active-cat'));
+    const activeBtn = document.querySelector(`.cat-pill[data-cat="${category}"]`);
+    if (activeBtn) activeBtn.classList.add('active-cat');
+    triggerBackgroundTransition(category);
+    currentCategory = category;
+    document.getElementById('statusMsg').innerHTML = `✨ ${category.toUpperCase()} mode — background transition ✨`;
+    setTimeout(() => {
+      if (document.getElementById('statusMsg').innerHTML.includes('background transition'))
+        document.getElementById('statusMsg').innerHTML = `✅ Ready · use converter above`;
+    }, 1800);
+  }
+  document.querySelectorAll('.cat-pill').forEach(btn => {
+    btn.addEventListener('click', () => switchToCategory(btn.getAttribute('data-cat')));
+  });
+  document.querySelector('.cat-pill[data-cat="length"]').classList.add('active-cat');
+
+  // ---------- API WRAPPERS ----------
+  async function postConvert(type, value, from, to) {
+    const url = `${API_BASE}/convert/${type}`;
+    const body = { value: Number(value), from: String(from).trim(), to: String(to).trim() };
+    const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    if (!res.ok) throw new Error(`API error ${res.status}`);
+    return res.json();
+  }
+  async function getData(path) {
+    const url = `${API_BASE}/data/${path}`;
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`Data error ${res.status}`);
+    return res.json();
+  }
+  async function postTime(from, to) {
+    const params = new URLSearchParams({ from, to });
+    const url = `${API_BASE}/time/timezone?${params}`;
+    const res = await fetch(url, { method: 'POST' });
+    if (!res.ok) throw new Error(`Timezone error ${res.status}`);
+    return res.text();
+  }
+
+  function showResultCard(containerId, title, inputDesc, outputValue, unitSuffix = '') {
+    const card = document.getElementById(containerId);
+    if (!card) return;
+    card.style.display = 'block';
+    card.innerHTML = `
+      <div class="result-header">🎯 ${title}</div>
+      <div class="result-detail">
+        <div class="customer-input">📥 You entered: ${inputDesc}</div>
+        <div class="conversion-output">✨ ${outputValue} ${unitSuffix}</div>
+      </div>
+      <div style="font-size:0.7rem; margin-top:12px; text-align:right; opacity:0.6;">ConvertersHub · precise result</div>
+    `;
+  }
+
+  // Length, weight, volume
+  window.performConversion = async (kind) => {
+    let value, from, to, resultCardId, converterTitle, unitFromLabel, unitToLabel;
+    if (kind === 'length') {
+      value = document.getElementById('lengthValue').value;
+      from = document.getElementById('lengthFrom').value;
+      to = document.getElementById('lengthTo').value;
+      resultCardId = 'lengthResultCard';
+      converterTitle = '📏 Length Result';
+      unitFromLabel = document.getElementById('lengthFrom').options[document.getElementById('lengthFrom').selectedIndex]?.text;
+      unitToLabel = document.getElementById('lengthTo').options[document.getElementById('lengthTo').selectedIndex]?.text;
+    } else if (kind === 'weight') {
+      value = document.getElementById('weightValue').value;
+      from = document.getElementById('weightFrom').value;
+      to = document.getElementById('weightTo').value;
+      resultCardId = 'weightResultCard';
+      converterTitle = '⚖️ Weight Result';
+      unitFromLabel = document.getElementById('weightFrom').options[document.getElementById('weightFrom').selectedIndex]?.text;
+      unitToLabel = document.getElementById('weightTo').options[document.getElementById('weightTo').selectedIndex]?.text;
+    } else if (kind === 'volume') {
+      value = document.getElementById('volumeValue').value;
+      from = document.getElementById('volumeFrom').value;
+      to = document.getElementById('volumeTo').value;
+      resultCardId = 'volumeResultCard';
+      converterTitle = '🧴 Volume Result';
+      unitFromLabel = document.getElementById('volumeFrom').options[document.getElementById('volumeFrom').selectedIndex]?.text;
+      unitToLabel = document.getElementById('volumeTo').options[document.getElementById('volumeTo').selectedIndex]?.text;
+    } else return;
+    
+    const cardDiv = document.getElementById(resultCardId);
+    cardDiv.style.display = 'block';
+    cardDiv.innerHTML = `<div class="result-header">⏳ Converting...</div><div class="result-detail">please wait</div>`;
+    try {
+      const out = await postConvert(kind, value, from, to);
+      const numericResult = typeof out === 'number' ? out : (out?.result ?? out?.value ?? NaN);
+      if (!Number.isFinite(numericResult)) throw new Error('Invalid result');
+      const inputDesc = `${value} ${unitFromLabel}`;
+      const outputValue = `${numericResult.toFixed(6)} ${unitToLabel}`;
+      showResultCard(resultCardId, converterTitle, inputDesc, outputValue, '');
+      document.getElementById('statusMsg').innerHTML = '✅ conversion ready!';
+    } catch (err) {
+      cardDiv.innerHTML = `<div class="result-header">❌ Error</div><div class="result-detail">${err.message}</div>`;
+      document.getElementById('statusMsg').innerHTML = '⚠️ conversion failed';
+    }
+  };
+
+  window.performDataConversion = async () => {
+    const value = Number(document.getElementById('dataValue').value);
+    const mode = document.getElementById('dataMode').value;
+    const cardId = 'dataResultCard';
+    const card = document.getElementById(cardId);
+    card.style.display = 'block';
+    card.innerHTML = `<div class="result-header">📀 Converting data...</div>`;
+    try {
+      const out = await getData(`${mode}/${value}`);
+      const parts = mode.split('-');
+      const fromUnit = parts[0].toUpperCase();
+      const toUnit = parts[1].toUpperCase();
+      const inputDesc = `${value} ${fromUnit}`;
+      const outputValue = `${out.toFixed(6)} ${toUnit}`;
+      showResultCard(cardId, '💾 Data Storage Result', inputDesc, outputValue, '');
+      document.getElementById('statusMsg').innerHTML = '✅ data conversion ready';
+    } catch(e) {
+      card.innerHTML = `<div class="result-header">⚠️ Error</div><div class="result-detail">${e.message}</div>`;
+    }
+  };
+
+  // TIMEZONE with country code dropdowns (value = IANA timezone)
+  window.performTimeConversion = async () => {
+    const fromSelect = document.getElementById('tzFromSelect');
+    const toSelect = document.getElementById('tzToSelect');
+    const fromTz = fromSelect.value;
+    const toTz = toSelect.value;
+    const fromCountryCode = fromSelect.options[fromSelect.selectedIndex].text.split(' ')[0]; // get emoji+code part
+    const toCountryCode = toSelect.options[toSelect.selectedIndex].text.split(' ')[0];
+    const cardId = 'timezoneResultCard';
+    const card = document.getElementById(cardId);
+    card.style.display = 'block';
+    card.innerHTML = `<div class="result-header">⏳ fetching time...</div>`;
+    try {
+      const resultStr = await postTime(fromTz, toTz);
+      const inputDesc = `From: ${fromCountryCode} → To: ${toCountryCode}`;
+      showResultCard(cardId, '🌍 Timezone Result', inputDesc, resultStr, '');
+      document.getElementById('statusMsg').innerHTML = '✅ time zone converted';
+    } catch(e) {
+      card.innerHTML = `<div class="result-header">❌ Time error</div><div class="result-detail">${e.message}</div>`;
+    }
+  };
+
+  // Currency static rates
+  const currencyRates = new Map([
+    ['USD',1.00],['EUR',0.92],['GBP',0.79],['JPY',110.00],['AUD',1.35],['CAD',1.26],
+    ['CHF',0.98],['CNY',6.45],['INR',74.50],['BRL',5.25],['ZAR',15.50],['RUB',73.50],
+    ['HKD',7.78],['SGD',1.35],['MXN',17.05],['KRW',1180.00],['TRY',8.45],['SEK',8.50],
+    ['NOK',8.95],['DKK',6.28]
+  ]);
+  window.performCurrencyConversion = () => {
+    const amount = Number(document.getElementById('currencyValue').value);
+    const from = document.getElementById('currencyFrom').value;
+    const to = document.getElementById('currencyTo').value;
+    const cardId = 'currencyResultCard';
+    const card = document.getElementById(cardId);
+    if (!amount || amount < 0 || !currencyRates.has(from) || !currencyRates.has(to)) {
+      card.style.display = 'block';
+      card.innerHTML = `<div class="result-header">💸 Invalid currency or amount</div><div class="result-detail">positive amount & valid currency</div>`;
+      return;
+    }
+    const amountInUSD = amount / currencyRates.get(from);
+    const converted = amountInUSD * currencyRates.get(to);
+    const inputDesc = `${amount} ${from}`;
+    const outputVal = `${converted.toFixed(4)} ${to}`;
+    showResultCard(cardId, '💱 Currency Exchange', inputDesc, outputVal, '');
+    document.getElementById('statusMsg').innerHTML = '✅ currency converted (static rates)';
+  };
+
+  // Reset & Clear utilities
+  document.getElementById('resetInputsBtn').addEventListener('click', () => {
+    document.getElementById('lengthValue').value = 1;
+    document.getElementById('weightValue').value = 1;
+    document.getElementById('volumeValue').value = 1;
+    document.getElementById('dataValue').value = 1024;
+    document.getElementById('currencyValue').value = 1;
+    document.getElementById('tzFromSelect').value = 'America/New_York';
+    document.getElementById('tzToSelect').value = 'Asia/Kolkata';
+    document.getElementById('lengthFrom').value = 'm';
+    document.getElementById('lengthTo').value = 'm';
+    document.getElementById('weightFrom').value = 'kg';
+    document.getElementById('weightTo').value = 'kg';
+    document.getElementById('volumeFrom').value = 'l';
+    document.getElementById('volumeTo').value = 'l';
+    document.getElementById('dataMode').value = 'mb-to-gb';
+    document.getElementById('currencyFrom').value = 'USD';
+    document.getElementById('currencyTo').value = 'USD';
+    document.getElementById('statusMsg').innerHTML = '🔄 All inputs reset to defaults';
+  });
+  document.getElementById('clearResultsBtn').addEventListener('click', () => {
+    document.querySelectorAll('.result-card').forEach(c => c.style.display = 'none');
+    document.getElementById('statusMsg').innerHTML = '🗑️ All result cards cleared';
+  });
+
+  document.querySelectorAll('.result-card').forEach(c => c.style.display = 'none');
+</script>
+</body>
+</html>
